@@ -43,8 +43,8 @@ public class YAMLConfiguration extends MemorySection implements Configuration {
     public void load() throws IOException {
 
         LinkedHashMap<String, Object> input = null;
-        try {
-            input = yaml.load(new InputStreamReader(new FileInputStream(file), StandardCharsets.UTF_8));
+        try (InputStreamReader reader = new InputStreamReader(new FileInputStream(file), StandardCharsets.UTF_8)) {
+            input = yaml.load(reader);
         } catch (Exception e) {
         	tryCopyFileUsingStream(file, new File(file.getPath()+"_backup_"+(new SimpleDateFormat("dd_MM_yyyy_HH_mm_ss")).format(Calendar.getInstance().getTime())));
 			e.printStackTrace();
@@ -57,19 +57,9 @@ public class YAMLConfiguration extends MemorySection implements Configuration {
     
     
     private void tryCopyFileUsingStream(File source, File dest) throws IOException {
-        InputStream is = null;
-        OutputStream os = null;
-        try {
-            is = new FileInputStream(source);
-            os = new FileOutputStream(dest);
-            byte[] buffer = new byte[1024];
-            int length;
-            while ((length = is.read(buffer)) > 0) {
-                os.write(buffer, 0, length);
-            }
-        } finally {
-            is.close();
-            os.close();
+        try (InputStream is = new FileInputStream(source);
+             OutputStream os = new FileOutputStream(dest)) {
+            is.transferTo(os);
         }
     }
     
@@ -191,8 +181,6 @@ public class YAMLConfiguration extends MemorySection implements Configuration {
 
             out.write(newContents.toString());
 
-        } catch (IOException e) {
-            e.printStackTrace();
         }
     }
 
