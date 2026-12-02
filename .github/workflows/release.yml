@@ -124,15 +124,18 @@ jobs:
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          AWS_REGION: auto
           ENDPOINT: ${{ secrets.R2_ENDPOINT }}
           BUCKET: ${{ secrets.R2_BUCKET }}
         run: |
           # Upload do JAR
-          aws s3 cp "${{ env.JAR_FILE }}" "s3://$BUCKET/api/${{ env.MODULE_ID }}/files/${{ env.JAR_NAME }}" --endpoint-url=$ENDPOINT
-          
+          aws s3 cp "${{ env.JAR_FILE }}" "s3://$BUCKET/api/${{ env.MODULE_ID }}/files/${{ env.JAR_NAME }}" --endpoint-url="$ENDPOINT" --region auto
+
           # Upload dos Manifestos
-          aws s3 cp manifests/latest.json "s3://$BUCKET/api/${{ env.MODULE_ID }}/latest.json" --endpoint-url=$ENDPOINT
-          aws s3 cp manifests/${{ github.ref_name }}.json "s3://$BUCKET/api/${{ env.MODULE_ID }}/versions/${{ github.ref_name }}.json" --endpoint-url=$ENDPOINT
+          aws s3 cp manifests/${{ github.ref_name }}.json "s3://$BUCKET/api/${{ env.MODULE_ID }}/versions/${{ github.ref_name }}.json" --endpoint-url="$ENDPOINT" --region auto
+
+          aws s3 cp manifests/latest.json "s3://$BUCKET/api/${{ env.MODULE_ID }}/latest.json" --endpoint-url="$ENDPOINT" --region auto
 
       - name: Criar Release no GitHub
         uses: softprops/action-gh-release@v2
